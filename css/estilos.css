@@ -1,0 +1,111 @@
+:root {
+    --primario: #0F766E;
+    --primario-hover: #115E59;
+    --fondo: #F8FAFC;
+    --superficie: #FFFFFF;
+    --borde: #E2E8F0;
+    --texto: #0F172A;
+    --texto-sec: #475569;
+    --exito-texto: #15803D;
+    --exito-fondo: #DCFCE7;
+    --error-texto: #B91C1C;
+    --error-fondo: #FEE2E2;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--fondo);
+    color: var(--texto);
+    line-height: 1.5;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+h1, h2, h3, .brand {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.contenedor {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+.topbar {
+    background: var(--superficie);
+    border-bottom: 1px solid var(--borde);
+    padding: 0.9rem 0;
+    margin-bottom: 1.5rem;
+}
+
+.topbar-contenido {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.brand {
+    font-size: 1.35rem;
+    font-weight: 700;
+    text-decoration: none;
+    color: var(--texto);
+}
+
+.brand span {
+    color: var(--primario);
+}
+
+.nav {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.nav a {
+    text-decoration: none;
+    color: var(--texto-sec);
+    font-weight: 500;
+    padding: 0.35rem 0.65rem;
+    border-radius: 6px;
+}
+
+.nav a.activo, .nav a:hover {
+    color: var(--primario);
+    background-color: #CCFBF1;
+}
+
+main { flex: 1; }
+
+.tarjeta {
+    background: var(--superficie);
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+.alerta-exito {
+    background: var(--exito-fondo);
+    color: var(--exito-texto);
+    border-left: 4px solid #16A34A;
+    padding: 0.85rem 1rem;
+    border-radius: 8px;
+    margin-top: 1rem;
+    font-weight: 500;
+}
+
+.footer {
+    border-top: 1px solid var(--borde);
+    background: var(--superficie);
+    padding: 1rem 0;
+    margin-top: 2rem;
+    text-align: center;
+    color: var(--texto-sec);
+    font-size: 0.9rem;
+}

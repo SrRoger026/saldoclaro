@@ -1,0 +1,29 @@
+<?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+?>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SaldoClaro · Control de gastos personales</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<header class="topbar">
+    <div class="contenedor topbar-contenido">
+        <a href="index.php" class="brand">Saldo<span>Claro</span></a>
+        <nav class="nav">
+            <a href="index.php" class="activo">Movimientos</a>
+            <a href="#">Resumen</a>
+            <a href="#">Explorar</a>
+            <a href="#">Categorías</a>
+        </nav>
+    </div>
+</header>
+<main class="contenedor">
