@@ -14,7 +14,7 @@ $logueado = !empty($_SESSION['usuario_id']);
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/estilos.css?v=2">
+    <link rel="stylesheet" href="css/estilos.css?v=3">
 </head>
 <body>
 <header class="topbar">
@@ -23,8 +23,8 @@ $logueado = !empty($_SESSION['usuario_id']);
         <nav class="nav">
             <?php if ($logueado): ?>
                 <a href="index.php" class="<?= $pagina_actual === 'index.php' ? 'activo' : '' ?>">Movimientos</a>
-                <a href="#">Resumen</a>
-                <a href="#">Explorar</a>
+                <a href="resumen.php" class="<?= $pagina_actual === 'resumen.php' ? 'activo' : '' ?>">Resumen</a>
+                <a href="explorar.php" class="<?= $pagina_actual === 'explorar.php' ? 'activo' : '' ?>">Explorar</a>
                 <a href="categorias.php" class="<?= $pagina_actual === 'categorias.php' ? 'activo' : '' ?>">Categorías</a>
                 <span class="nav-usuario">Hola, <strong><?= htmlspecialchars($_SESSION['usuario_nombre'] ?? 'Usuario') ?></strong></span>
                 <a href="logout.php" class="nav-salir">Salir</a>
