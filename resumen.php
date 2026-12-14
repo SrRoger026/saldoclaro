@@ -1,4 +1,5 @@
 <?php
+define('ACCESO_PERMITIDO', true);
 require_once 'partes/guardia.php';
 require_once 'conexion.php';
 
