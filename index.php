@@ -1,26 +1,13 @@
 <?php
+require_once 'partes/guardia.php';
 require_once 'conexion.php';
 
+$usuario_id = (int)$_SESSION['usuario_id'];
 $mensaje = '';
 $error = '';
 $editando = null;
 
-// Usuario temporal para Iteración 1 (se reemplazará por $_SESSION['usuario_id'] en Iteración 2)
-$usuario_id = 0;
-$resUser = $conn->query("SELECT id FROM usuarios ORDER BY id ASC LIMIT 1");
-if ($resUser && $filaUser = $resUser->fetch_assoc()) {
-    $usuario_id = (int)$filaUser['id'];
-} else {
-    $hashDemo = password_hash('Demo1234!', PASSWORD_DEFAULT);
-    $stmtDemo = $conn->prepare("INSERT INTO usuarios (nombre, correo, password_hash) VALUES ('Usuario Demo', 'demo@saldoclaro.local', ?)");
-    $stmtDemo->bind_param("s", $hashDemo);
-    if ($stmtDemo->execute()) {
-        $usuario_id = (int)$stmtDemo->insert_id;
-    }
-    $stmtDemo->close();
-}
-
-// Eliminar movimiento (POST)
+// Eliminar movimiento (POST) - estrictamente del usuario autenticado
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'eliminar') {
     $id = (int)($_POST['id'] ?? 0);
     if ($id > 0) {
@@ -43,11 +30,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'guard
     $descripcion = trim($_POST['descripcion'] ?? '');
     $fecha = $_POST['fecha'] ?? '';
 
-    // Obtener el tipo real desde la categoría seleccionada
+    // Validar que la categoría exista y pertenezca al sistema (NULL) o al usuario actual
     $tipo = '';
     if ($categoria_id > 0) {
-        $stmtCat = $conn->prepare("SELECT tipo FROM categorias WHERE id = ?");
-        $stmtCat->bind_param("i", $categoria_id);
+        $stmtCat = $conn->prepare("SELECT tipo FROM categorias WHERE id = ? AND (usuario_id IS NULL OR usuario_id = ?)");
+        $stmtCat->bind_param("ii", $categoria_id, $usuario_id);
         $stmtCat->execute();
         $stmtCat->bind_result($tipoCat);
         if ($stmtCat->fetch()) {
@@ -68,7 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'guard
         if ($id > 0) {
             $stmtUpd = $conn->prepare("UPDATE movimientos SET categoria_id = ?, tipo = ?, monto = ?, descripcion = ?, fecha = ? WHERE id = ? AND usuario_id = ?");
             $stmtUpd->bind_param("isdssii", $categoria_id, $tipo, $monto, $descripcion, $fecha, $id, $usuario_id);
-            if ($stmtUpd->execute()) {
+            if ($stmtUpd->execute() && $stmtUpd->affected_rows >= 0) {
                 $mensaje = "Movimiento actualizado correctamente.";
             } else {
                 $error = "Error al actualizar el movimiento.";
@@ -87,7 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'guard
     }
 }
 
-// Cargar datos si se pidió editar (?editar=ID)
+// Cargar datos si se pidió editar (?editar=ID) - validando ownership
 if (isset($_GET['editar'])) {
     $idEditar = (int)$_GET['editar'];
     if ($idEditar > 0) {
@@ -100,16 +87,18 @@ if (isset($_GET['editar'])) {
     }
 }
 
-// Cargar categorías para el selector
+// Cargar categorías disponibles (globales + propias del usuario)
 $categorias = [];
-$resCats = $conn->query("SELECT id, nombre, tipo FROM categorias ORDER BY tipo ASC, nombre ASC");
-if ($resCats) {
-    while ($fila = $resCats->fetch_assoc()) {
-        $categorias[] = $fila;
-    }
+$stmtCats = $conn->prepare("SELECT id, nombre, tipo FROM categorias WHERE usuario_id IS NULL OR usuario_id = ? ORDER BY tipo ASC, nombre ASC");
+$stmtCats->bind_param("i", $usuario_id);
+$stmtCats->execute();
+$resCats = $stmtCats->get_result();
+while ($fila = $resCats->fetch_assoc()) {
+    $categorias[] = $fila;
 }
+$stmtCats->close();
 
-// Listar movimientos del usuario con el nombre de su categoría
+// Listar movimientos del usuario autenticado
 $movimientos = [];
 $totalIngresos = 0.0;
 $totalEgresos = 0.0;
@@ -256,7 +245,7 @@ require_once 'partes/header.php';
                 <?php if (empty($movimientos)): ?>
                     <tr>
                         <td colspan="6" style="text-align: center; color: var(--texto-sec); padding: 1.5rem;">
-                            Aún no has registrado ningún movimiento.
+                            Aún no has registrado ningún movimiento en esta cuenta.
                         </td>
                     </tr>
                 <?php else: ?>

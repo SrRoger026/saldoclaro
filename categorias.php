@@ -1,15 +1,16 @@
 <?php
+require_once 'partes/guardia.php';
 require_once 'conexion.php';
 
+$usuario_id = (int)$_SESSION['usuario_id'];
 $mensaje = '';
 $error = '';
 $editando = null;
 
-// Eliminar categoría (POST)
+// Eliminar categoría (POST) - solo las creadas por el usuario autenticado
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'eliminar') {
     $id = (int)($_POST['id'] ?? 0);
     if ($id > 0) {
-        // Verificar si tiene movimientos asociados
         $stmtCheck = $conn->prepare("SELECT COUNT(*) FROM movimientos WHERE categoria_id = ?");
         $stmtCheck->bind_param("i", $id);
         $stmtCheck->execute();
@@ -20,12 +21,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'elimi
         if ($totalMovs > 0) {
             $error = "No puedes eliminar esta categoría porque tiene {$totalMovs} movimiento(s) registrado(s).";
         } else {
-            $stmtDel = $conn->prepare("DELETE FROM categorias WHERE id = ?");
-            $stmtDel->bind_param("i", $id);
-            if ($stmtDel->execute()) {
+            $stmtDel = $conn->prepare("DELETE FROM categorias WHERE id = ? AND usuario_id = ?");
+            $stmtDel->bind_param("ii", $id, $usuario_id);
+            if ($stmtDel->execute() && $stmtDel->affected_rows > 0) {
                 $mensaje = "Categoría eliminada correctamente.";
             } else {
-                $error = "No se pudo eliminar la categoría.";
+                $error = "Solo puedes eliminar tus propias categorías personalizadas.";
             }
             $stmtDel->close();
         }
@@ -44,17 +45,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'guard
         $error = "Selecciona un tipo válido (ingreso o egreso).";
     } else {
         if ($id > 0) {
-            $stmtUpd = $conn->prepare("UPDATE categorias SET nombre = ?, tipo = ? WHERE id = ?");
-            $stmtUpd->bind_param("ssi", $nombre, $tipo, $id);
-            if ($stmtUpd->execute()) {
+            $stmtUpd = $conn->prepare("UPDATE categorias SET nombre = ?, tipo = ? WHERE id = ? AND usuario_id = ?");
+            $stmtUpd->bind_param("ssii", $nombre, $tipo, $id, $usuario_id);
+            if ($stmtUpd->execute() && $stmtUpd->affected_rows > 0) {
                 $mensaje = "Categoría actualizada correctamente.";
             } else {
-                $error = "Error al actualizar la categoría.";
+                $error = "No tienes permiso para editar esta categoría o no hubo cambios.";
             }
             $stmtUpd->close();
         } else {
-            $stmtIns = $conn->prepare("INSERT INTO categorias (usuario_id, nombre, tipo) VALUES (NULL, ?, ?)");
-            $stmtIns->bind_param("ss", $nombre, $tipo);
+            $stmtIns = $conn->prepare("INSERT INTO categorias (usuario_id, nombre, tipo) VALUES (?, ?, ?)");
+            $stmtIns->bind_param("iss", $usuario_id, $nombre, $tipo);
             if ($stmtIns->execute()) {
                 $mensaje = "Categoría agregada correctamente.";
             } else {
@@ -65,12 +66,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'guard
     }
 }
 
-// Cargar datos si se pidió editar (?editar=ID)
+// Cargar datos si se pidió editar (?editar=ID) - solo si pertenece al usuario actual
 if (isset($_GET['editar'])) {
     $idEditar = (int)$_GET['editar'];
     if ($idEditar > 0) {
-        $stmtEdit = $conn->prepare("SELECT id, nombre, tipo FROM categorias WHERE id = ?");
-        $stmtEdit->bind_param("i", $idEditar);
+        $stmtEdit = $conn->prepare("SELECT id, nombre, tipo FROM categorias WHERE id = ? AND usuario_id = ?");
+        $stmtEdit->bind_param("ii", $idEditar, $usuario_id);
         $stmtEdit->execute();
         $resEdit = $stmtEdit->get_result();
         $editando = $resEdit->fetch_assoc();
@@ -78,14 +79,16 @@ if (isset($_GET['editar'])) {
     }
 }
 
-// Listar todas las categorías ordenadas por tipo y nombre
+// Listar categorías base del sistema (NULL) + propias del usuario autenticado
 $categorias = [];
-$res = $conn->query("SELECT id, nombre, tipo FROM categorias ORDER BY tipo ASC, nombre ASC");
-if ($res) {
-    while ($fila = $res->fetch_assoc()) {
-        $categorias[] = $fila;
-    }
+$stmtList = $conn->prepare("SELECT id, usuario_id, nombre, tipo FROM categorias WHERE usuario_id IS NULL OR usuario_id = ? ORDER BY tipo ASC, nombre ASC");
+$stmtList->bind_param("i", $usuario_id);
+$stmtList->execute();
+$res = $stmtList->get_result();
+while ($fila = $res->fetch_assoc()) {
+    $categorias[] = $fila;
 }
+$stmtList->close();
 
 require_once 'partes/header.php';
 ?>
@@ -169,14 +172,18 @@ require_once 'partes/header.php';
                                 <?php endif; ?>
                             </td>
                             <td>
-                                <div class="acciones-form">
-                                    <a href="categorias.php?editar=<?= (int)$cat['id'] ?>" class="btn btn-secundario btn-sm">Editar</a>
-                                    <form method="POST" action="categorias.php" onsubmit="return confirm('¿Eliminar la categoría «<?= htmlspecialchars($cat['nombre'], ENT_QUOTES) ?>»?');">
-                                        <input type="hidden" name="accion" value="eliminar">
-                                        <input type="hidden" name="id" value="<?= (int)$cat['id'] ?>">
-                                        <button type="submit" class="btn btn-peligro btn-sm">Eliminar</button>
-                                    </form>
-                                </div>
+                                <?php if ($cat['usuario_id'] !== null): ?>
+                                    <div class="acciones-form">
+                                        <a href="categorias.php?editar=<?= (int)$cat['id'] ?>" class="btn btn-secundario btn-sm">Editar</a>
+                                        <form method="POST" action="categorias.php" onsubmit="return confirm('¿Eliminar la categoría «<?= htmlspecialchars($cat['nombre'], ENT_QUOTES) ?>»?');">
+                                            <input type="hidden" name="accion" value="eliminar">
+                                            <input type="hidden" name="id" value="<?= (int)$cat['id'] ?>">
+                                            <button type="submit" class="btn btn-peligro btn-sm">Eliminar</button>
+                                        </form>
+                                    </div>
+                                <?php else: ?>
+                                    <span style="font-size: 0.82rem; color: var(--texto-sec);">Base del sistema</span>
+                                <?php endif; ?>
                             </td>
                         </tr>
                     <?php endforeach; ?>
