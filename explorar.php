@@ -95,7 +95,7 @@ require_once 'partes/header.php';
     <div class="encabezado-seccion">
         <div>
             <h1>Explorar movimientos</h1>
-            <p class="subtitulo">Filtra tu historial por descripción, categoría, tipo o rango de fechas.</p>
+            <p class="subtitulo">Los resultados y totales se actualizan en tiempo real conforme escribes o cambias filtros.</p>
         </div>
     </div>
 
