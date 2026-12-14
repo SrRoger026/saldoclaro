@@ -97,7 +97,173 @@ main { flex: 1; }
     padding: 0.85rem 1rem;
     border-radius: 8px;
     margin-top: 1rem;
+    margin-bottom: 1rem;
     font-weight: 500;
+}
+
+.alerta-error {
+    background: var(--error-fondo);
+    color: var(--error-texto);
+    border-left: 4px solid #DC2626;
+    padding: 0.85rem 1rem;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    font-weight: 500;
+}
+
+.encabezado-seccion {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.subtitulo {
+    color: var(--texto-sec);
+    font-size: 0.95rem;
+    margin-top: 0.25rem;
+}
+
+/* Formularios */
+.form-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr auto;
+    gap: 0.85rem;
+    align-items: end;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--borde);
+}
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.campo label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--texto-sec);
+}
+
+.campo input,
+.campo select {
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    color: var(--texto);
+    background: var(--superficie);
+}
+
+.campo input:focus,
+.campo select:focus {
+    outline: none;
+    border-color: var(--primario);
+    box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+}
+
+/* Botones */
+.acciones-form {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.6rem 1.1rem;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background-color 0.15s ease;
+}
+
+.btn-primario {
+    background: var(--primario);
+    color: #FFFFFF;
+}
+
+.btn-primario:hover {
+    background: var(--primario-hover);
+}
+
+.btn-secundario {
+    background: var(--fondo);
+    color: var(--texto-sec);
+    border-color: var(--borde);
+}
+
+.btn-secundario:hover {
+    background: #E2E8F0;
+    color: var(--texto);
+}
+
+.btn-sm {
+    padding: 0.35rem 0.7rem;
+    font-size: 0.82rem;
+}
+
+.btn-peligro {
+    background: var(--error-fondo);
+    color: var(--error-texto);
+}
+
+.btn-peligro:hover {
+    background: #FECACA;
+}
+
+/* Tablas y etiquetas */
+.tabla-contenedor {
+    overflow-x: auto;
+}
+
+.tabla {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.tabla th {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--texto-sec);
+    padding: 0.75rem;
+    border-bottom: 2px solid var(--borde);
+}
+
+.tabla td {
+    padding: 0.8rem 0.75rem;
+    border-bottom: 1px solid var(--borde);
+    vertical-align: middle;
+}
+
+.badge {
+    display: inline-block;
+    padding: 0.22rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.badge-ingreso {
+    background: var(--exito-fondo);
+    color: var(--exito-texto);
+}
+
+.badge-egreso {
+    background: var(--error-fondo);
+    color: var(--error-texto);
 }
 
 .footer {
@@ -108,4 +274,10 @@ main { flex: 1; }
     text-align: center;
     color: var(--texto-sec);
     font-size: 0.9rem;
+}
+
+@media (max-width: 680px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
 }

@@ -2,6 +2,7 @@
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
+$pagina_actual = basename($_SERVER['PHP_SELF']);
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -19,10 +20,10 @@ if (session_status() === PHP_SESSION_NONE) {
     <div class="contenedor topbar-contenido">
         <a href="index.php" class="brand">Saldo<span>Claro</span></a>
         <nav class="nav">
-            <a href="index.php" class="activo">Movimientos</a>
+            <a href="index.php" class="<?= $pagina_actual === 'index.php' ? 'activo' : '' ?>">Movimientos</a>
             <a href="#">Resumen</a>
             <a href="#">Explorar</a>
-            <a href="#">Categorías</a>
+            <a href="categorias.php" class="<?= $pagina_actual === 'categorias.php' ? 'activo' : '' ?>">Categorías</a>
         </nav>
     </div>
 </header>
