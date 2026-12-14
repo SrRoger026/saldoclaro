@@ -126,10 +126,53 @@ main { flex: 1; }
     margin-top: 0.25rem;
 }
 
+/* Tarjetas de balance rápido */
+.resumen-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.stat-card {
+    background: var(--fondo);
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+}
+
+.stat-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--texto-sec);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.stat-valor {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 1.45rem;
+    font-weight: 700;
+    margin-top: 0.25rem;
+}
+
+.texto-ingreso { color: var(--exito-texto); }
+.texto-egreso { color: var(--error-texto); }
+
 /* Formularios */
 .form-grid {
     display: grid;
     grid-template-columns: 2fr 1fr auto;
+    gap: 0.85rem;
+    align-items: end;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--borde);
+}
+
+.form-movimientos {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr 2fr auto;
     gap: 0.85rem;
     align-items: end;
     margin-bottom: 1.5rem;
@@ -274,6 +317,15 @@ main { flex: 1; }
     text-align: center;
     color: var(--texto-sec);
     font-size: 0.9rem;
+}
+
+@media (max-width: 860px) {
+    .resumen-grid {
+        grid-template-columns: 1fr;
+    }
+    .form-movimientos {
+        grid-template-columns: 1fr;
+    }
 }
 
 @media (max-width: 680px) {
