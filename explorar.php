@@ -203,4 +203,83 @@ require_once 'partes/header.php';
     </div>
 </section>
 
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const inputBusqueda = document.getElementById('q');
+    const selectTipo = document.getElementById('tipo');
+    const selectCategoria = document.getElementById('categoria_id');
+    const inputDesde = document.getElementById('desde');
+    const inputHasta = document.getElementById('hasta');
+    const tbody = document.querySelector('.tabla tbody');
+    const stats = document.querySelectorAll('.stat-valor');
+    let timer = null;
+
+    function escaparHTML(texto) {
+        const div = document.createElement('div');
+        div.textContent = texto;
+        return div.innerHTML;
+    }
+
+    async function consultarAPI() {
+        const params = new URLSearchParams({
+            q: inputBusqueda.value.trim(),
+            tipo: selectTipo.value,
+            categoria_id: selectCategoria.value,
+            desde: inputDesde.value,
+            hasta: inputHasta.value
+        });
+
+        try {
+            const resp = await fetch(`api.php?${params.toString()}`);
+            if (!resp.ok) return;
+            const datos = await resp.json();
+            if (!datos.ok) return;
+
+            if (stats.length >= 3) {
+                stats[0].textContent = datos.total_registros;
+                stats[1].textContent = '$' + datos.ingresos.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                stats[2].textContent = '$' + datos.egresos.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+
+            if (datos.movimientos.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--texto-sec); padding: 1.5rem;">No se encontraron movimientos con esos filtros.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = datos.movimientos.map(mov => {
+                const esIngreso = mov.tipo === 'ingreso';
+                const badge = esIngreso
+                    ? '<span class="badge badge-ingreso">Ingreso</span>'
+                    : '<span class="badge badge-egreso">Egreso</span>';
+                const signo = esIngreso ? '+' : '-';
+                const claseMonto = esIngreso ? 'texto-ingreso' : 'texto-egreso';
+                const montoFmt = mov.monto.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+                return `
+                    <tr>
+                        <td>${escaparHTML(mov.fecha)}</td>
+                        <td><strong>${escaparHTML(mov.descripcion)}</strong></td>
+                        <td>${escaparHTML(mov.categoria)}</td>
+                        <td>${badge}</td>
+                        <td class="${claseMonto}"><strong>${signo}$${montoFmt}</strong></td>
+                        <td><a href="index.php?editar=${mov.id}" class="btn btn-secundario btn-sm">Editar</a></td>
+                    </tr>
+                `;
+            }).join('');
+        } catch (err) {
+            console.error('Error al consultar api.php:', err);
+        }
+    }
+
+    inputBusqueda.addEventListener('input', () => {
+        clearTimeout(timer);
+        timer = setTimeout(consultarAPI, 250);
+    });
+
+    [selectTipo, selectCategoria, inputDesde, inputHasta].forEach(el => {
+        el.addEventListener('change', consultarAPI);
+    });
+});
+</script>
+
 <?php require_once 'partes/footer.php'; ?>
